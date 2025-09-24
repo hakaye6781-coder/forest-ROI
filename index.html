@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forestry ROI Calculator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f9f5;
+      margin: 0;
+      padding: 0;
+      color: #2f4f2f;
+    }
+    header {
+      background: linear-gradient(90deg, #3c9d3c, #6bbf59);
+      color: white;
+      text-align: center;
+      padding: 1rem;
+    }
+    main {
+      display: flex;
+      justify-content: center;
+      padding: 2rem;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2rem;
+      max-width: 1000px;
+      width: 100%;
+    }
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    h2 {
+      margin-top: 0;
+      color: #3c9d3c;
+    }
+    label {
+      display: block;
+      margin: 0.5rem 0 0.2rem;
+    }
+    input {
+      width: 100%;
+      padding: 0.5rem;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    button {
+      margin-top: 1rem;
+      padding: 0.7rem 1.2rem;
+      background: #3c9d3c;
+      color: white;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #368c36;
+    }
+    .results p {
+      margin: 0.5rem 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Forestry ROI Calculator</h1>
+    <p>Estimate your savings by switching from manual surveying to LiDAR scanning</p>
+  </header>
+  <main>
+    <div class="container">
+      <div class="card">
+        <h2>Project Inputs</h2>
+        <label>Total number of trees</label>
+        <input type="number" id="trees" value="100000" />
+
+        <label>Manual workers</label>
+        <input type="number" id="manualWorkers" value="3" />
+
+        <label>Working hours per person (per day)</label>
+        <input type="number" id="manualHours" value="8" />
+
+        <label>Manual efficiency (trees per day, all workers)</label>
+        <input type="number" id="manualEff" value="1500" />
+
+        <label>Labor cost per hour ($)</label>
+        <input type="number" id="laborCost" value="30" />
+
+        <label>Scanner workers</label>
+        <input type="number" id="scannerWorkers" value="1" />
+
+        <label>Scanner efficiency (trees per hour)</label>
+        <input type="number" id="scannerEff" value="1000" />
+
+        <label>Scanner working hours per day</label>
+        <input type="number" id="scannerHours" value="8" />
+
+        <button onclick="calculate()">Calculate my ROI</button>
+      </div>
+      <div class="card results">
+        <h2>Results</h2>
+        <p id="manualTime"></p>
+        <p id="scannerTime"></p>
+        <p id="hoursSaved"></p>
+        <p id="manualCost"></p>
+        <p id="scannerCost"></p>
+        <p id="savings"></p>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    function calculate() {
+      const trees = parseFloat(document.getElementById('trees').value);
+      const manualWorkers = parseFloat(document.getElementById('manualWorkers').value);
+      const manualHours = parseFloat(document.getElementById('manualHours').value);
+      const manualEff = parseFloat(document.getElementById('manualEff').value);
+      const laborCost = parseFloat(document.getElementById('laborCost').value);
+      const scannerWorkers = parseFloat(document.getElementById('scannerWorkers').value);
+      const scannerEff = parseFloat(document.getElementById('scannerEff').value);
+      const scannerHours = parseFloat(document.getElementById('scannerHours').value);
+
+      // Manual calculation
+      const manualDays = trees / manualEff;
+      const manualTotalHours = manualWorkers * manualHours * manualDays;
+      const manualTotalCost = manualTotalHours * laborCost;
+
+      // Scanner calculation
+      const scannerPerDay = scannerEff * scannerHours;
+      const scannerDays = trees / scannerPerDay;
+      const scannerTotalHours = scannerWorkers * scannerHours * scannerDays;
+      const scannerTotalCost = scannerTotalHours * laborCost;
+
+      // Savings
+      const hoursSaved = manualTotalHours - scannerTotalHours;
+      const costSaved = manualTotalCost - scannerTotalCost;
+
+      // Output
+      document.getElementById('manualTime').innerText = `Manual survey time: ${manualDays.toFixed(1)} days (${manualTotalHours.toFixed(0)} hours)`;
+      document.getElementById('scannerTime').innerText = `Scanner survey time: ${scannerDays.toFixed(1)} days (${scannerTotalHours.toFixed(0)} hours)`;
+      document.getElementById('hoursSaved').innerText = `Total labor hours saved: ${hoursSaved.toFixed(0)} hours`;
+      document.getElementById('manualCost').innerText = `Manual total cost: $${manualTotalCost.toFixed(0)}`;
+      document.getElementById('scannerCost').innerText = `Scanner total cost: $${scannerTotalCost.toFixed(0)}`;
+      document.getElementById('savings').innerText = `💰 Cost savings: $${costSaved.toFixed(0)}`;
+    }
+  </script>
+</body>
+</html>
